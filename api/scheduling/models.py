@@ -94,6 +94,8 @@ class Booking(models.Model):
     # When the provider called the patient, and when the consultation ended.
     called_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
+    # When the reminder email was sent. Empty until then, so it is sent only once.
+    reminder_sent_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -123,6 +123,23 @@ REST_FRAMEWORK = {
     },
 }
 
+# --- Email (reminders) -------------------------------------------------------
+# In development the emails are printed in the terminal. In production, set
+# EMAIL_BACKEND to the SMTP one and fill in the EMAIL_* values in the environment.
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True") == "True"
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL", "ClinicQ <no-reply@localhost>"
+)
+# The public address of the website, used in links inside emails.
+SITE_URL = os.environ.get("SITE_URL", "http://localhost:5173")
+
 # --- Security for real deployment -------------------------------------------
 # These switch on only when DEBUG is off, so local development keeps working.
 if not DEBUG:

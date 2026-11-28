@@ -1,0 +1,48 @@
+# Arabic translations for ClinicQ
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ar\n"
+
+msgid "Bookings are possible up to %(days)s days ahead."
+msgstr "يمكن الحجز حتى %(days)s أيام مسبقاً."
+
+msgid "This slot is not available."
+msgstr "هذا الموعد غير متاح."
+
+msgid "This slot was just taken by someone else."
+msgstr "تم حجز هذا الموعد للتو من قِبل شخص آخر."
+
+msgid "Booking not found."
+msgstr "الحجز غير موجود."
+
+msgid "This booking can no longer be cancelled."
+msgstr "لا يمكن إلغاء هذا الحجز بعد الآن."
+
+msgid "This booking has already started."
+msgstr "بدأ هذا الحجز بالفعل."
+
+msgid "Only a booked patient can be checked in."
+msgstr "يمكن تسجيل الوصول للمرضى الذين لديهم حجز فقط."
+
+msgid "Patients can only be checked in on the day of their booking."
+msgstr "يمكن تسجيل وصول المرضى في يوم حجزهم فقط."
+
+msgid "Only a booked patient can be marked as a no-show."
+msgstr "يمكن تسجيل الغياب للمرضى الذين لديهم حجز فقط."
+
+msgid "Wait %(minutes)s minutes after the start time before marking a no-show."
+msgstr "انتظر %(minutes)s دقيقة بعد وقت البدء قبل تسجيل الغياب."
+
+msgid "This provider or service is not available."
+msgstr "هذا المزود أو الخدمة غير متاح."
+
+msgid "This provider does not offer this service."
+msgstr "لا يقدم هذا المزود هذه الخدمة."
+
+msgid "This provider is not working today."
+msgstr "هذا المزود لا يعمل اليوم."
+
+msgid "Wrong email or password."
+msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة."

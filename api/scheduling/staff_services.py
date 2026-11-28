@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import User
 
@@ -38,11 +39,11 @@ def check_in(queryset, code, now=None):
     with transaction.atomic():
         booking = _locked(queryset, code)
         if booking.status != Booking.Status.BOOKED:
-            raise InvalidTransition("Only a booked patient can be checked in.")
+            raise InvalidTransition(_("Only a booked patient can be checked in."))
         booked_day = timezone.localtime(booking.start_at).date()
         if booked_day != timezone.localtime(now).date():
             raise InvalidTransition(
-                "Patients can only be checked in on the day of their booking."
+                _("Patients can only be checked in on the day of their booking.")
             )
         booking.status = Booking.Status.CHECKED_IN
         booking.checked_in_at = now
@@ -56,13 +57,12 @@ def mark_no_show(queryset, code, now=None):
         booking = _locked(queryset, code)
         if booking.status != Booking.Status.BOOKED:
             raise InvalidTransition(
-                "Only a booked patient can be marked as a no-show."
+                _("Only a booked patient can be marked as a no-show.")
             )
         earliest = booking.start_at + timedelta(minutes=NO_SHOW_GRACE_MINUTES)
         if now < earliest:
             raise InvalidTransition(
-                f"Wait {NO_SHOW_GRACE_MINUTES} minutes after the start time "
-                "before marking a no-show."
+                _("Wait %(minutes)s minutes after the start time before marking a no-show.") % {"minutes": NO_SHOW_GRACE_MINUTES}
             )
         booking.status = Booking.Status.NO_SHOW
         booking.save(update_fields=["status"])
@@ -74,12 +74,12 @@ def create_walk_in(
 ):
     now = now or timezone.now()
     if not provider.is_active or not service.is_active:
-        raise WalkInNotPossible("This provider or service is not available.")
+        raise WalkInNotPossible(_("This provider or service is not available."))
     if not provider.services.filter(pk=service.pk).exists():
-        raise WalkInNotPossible("This provider does not offer this service.")
+        raise WalkInNotPossible(_("This provider does not offer this service."))
     weekday = timezone.localtime(now).weekday()
     if not WorkingHours.objects.filter(provider=provider, weekday=weekday).exists():
-        raise WalkInNotPossible("This provider is not working today.")
+        raise WalkInNotPossible(_("This provider is not working today."))
     return Booking.objects.create(
         provider=provider,
         service=service,

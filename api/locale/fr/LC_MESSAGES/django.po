@@ -1,0 +1,48 @@
+# French translations for ClinicQ
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+
+msgid "Bookings are possible up to %(days)s days ahead."
+msgstr "Les réservations sont possibles jusqu'à %(days)s jours à l'avance."
+
+msgid "This slot is not available."
+msgstr "Ce créneau n'est pas disponible."
+
+msgid "This slot was just taken by someone else."
+msgstr "Ce créneau vient d'être pris par quelqu'un d'autre."
+
+msgid "Booking not found."
+msgstr "Réservation introuvable."
+
+msgid "This booking can no longer be cancelled."
+msgstr "Cette réservation ne peut plus être annulée."
+
+msgid "This booking has already started."
+msgstr "Cette réservation a déjà commencé."
+
+msgid "Only a booked patient can be checked in."
+msgstr "Seul un patient avec une réservation peut être enregistré."
+
+msgid "Patients can only be checked in on the day of their booking."
+msgstr "Les patients ne peuvent être enregistrés que le jour de leur réservation."
+
+msgid "Only a booked patient can be marked as a no-show."
+msgstr "Seul un patient avec une réservation peut être marqué absent."
+
+msgid "Wait %(minutes)s minutes after the start time before marking a no-show."
+msgstr "Attendez %(minutes)s minutes après l'heure de début avant de marquer un absent."
+
+msgid "This provider or service is not available."
+msgstr "Ce prestataire ou ce service n'est pas disponible."
+
+msgid "This provider does not offer this service."
+msgstr "Ce prestataire ne propose pas ce service."
+
+msgid "This provider is not working today."
+msgstr "Ce prestataire ne travaille pas aujourd'hui."
+
+msgid "Wrong email or password."
+msgstr "Email ou mot de passe incorrect."

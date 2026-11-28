@@ -86,21 +86,29 @@ class AdminProviderDetailView(APIView):
 class AdminWorkingHoursListView(APIView):
     permission_classes = [IsAdminRole]
 
-    def get(self, request, provider_pk):
-        provider = get_object_or_404(Provider, pk=provider_pk)
-        hours = provider.working_hours.all()
-        return Response(AdminWorkingHoursSerializer(hours, many=True).data)
+    def get(self, request):
+        provider_id = request.query_params.get("provider")
+        qs = WorkingHours.objects.all()
+        if provider_id:
+            qs = qs.filter(provider_id=provider_id)
+        return Response(AdminWorkingHoursSerializer(qs, many=True).data)
 
-    def post(self, request, provider_pk):
-        provider = get_object_or_404(Provider, pk=provider_pk)
+    def post(self, request):
         serializer = AdminWorkingHoursSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save(provider=provider)
+        serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class AdminWorkingHoursDetailView(APIView):
     permission_classes = [IsAdminRole]
+
+    def patch(self, request, pk):
+        hours = get_object_or_404(WorkingHours, pk=pk)
+        serializer = AdminWorkingHoursSerializer(hours, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
     def delete(self, request, pk):
         hours = get_object_or_404(WorkingHours, pk=pk)

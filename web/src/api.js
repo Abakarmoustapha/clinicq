@@ -58,5 +58,5 @@ async function mutate(method, url, data) {
 }
 
 export async function postJson(url, data) { return mutate('POST', url, data ?? {}) }
-export async function putJson(url, data) { return mutate('PUT', url, data) }
+export async function patchJson(url, data) { return mutate('PATCH', url, data) }
 export async function deleteJson(url) { return mutate('DELETE', url) }

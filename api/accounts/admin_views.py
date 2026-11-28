@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminRole
 
-from .admin_serializers import AdminStaffSerializer, AdminStaffUpdateSerializer
+from .admin_serializers import AdminStaffSerializer
 from .models import User
 
 
@@ -28,7 +28,12 @@ class AdminStaffDetailView(APIView):
 
     def patch(self, request, pk):
         user = get_object_or_404(User, pk=pk)
-        serializer = AdminStaffUpdateSerializer(user, data=request.data, partial=True)
+        serializer = AdminStaffSerializer(user, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response(AdminStaffSerializer(user).data)
+        return Response(serializer.data)
+
+    def delete(self, request, pk):
+        user = get_object_or_404(User, pk=pk)
+        user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

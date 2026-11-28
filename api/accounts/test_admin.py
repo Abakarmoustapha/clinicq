@@ -143,19 +143,31 @@ def test_non_admin_cannot_access_provider_admin_endpoints(client, receptionist, 
 
 
 def test_admin_can_list_working_hours(client, admin, provider):
-    response = client.get(reverse("admin-hours-list", args=[provider.pk]))
+    response = client.get(f"{reverse('admin-hours-list')}?provider={provider.pk}")
     assert response.status_code == 200
     assert len(response.json()) == 1
 
 
 def test_admin_can_add_working_hours(client, admin, provider):
     response = client.post(
-        reverse("admin-hours-list", args=[provider.pk]),
-        {"weekday": 1, "start_time": "09:00", "end_time": "12:00"},
+        reverse("admin-hours-list"),
+        {"provider": provider.pk, "weekday": 1, "start_time": "09:00", "end_time": "12:00"},
         content_type="application/json",
     )
     assert response.status_code == 201
     assert WorkingHours.objects.filter(provider=provider, weekday=1).exists()
+
+
+def test_admin_can_update_working_hours(client, admin, provider):
+    hours = provider.working_hours.first()
+    response = client.patch(
+        reverse("admin-hours-detail", args=[hours.pk]),
+        {"end_time": "11:00"},
+        content_type="application/json",
+    )
+    assert response.status_code == 200
+    hours.refresh_from_db()
+    assert str(hours.end_time) == "11:00:00"
 
 
 def test_admin_can_delete_working_hours(client, admin, provider):
@@ -181,11 +193,13 @@ def test_admin_can_list_staff(client, admin):
 def test_admin_can_create_a_staff_account(client, admin):
     response = client.post(
         reverse("admin-staff-list"),
-        {"email": "new@example.com", "password": "a-long-test-password-123", "role": "receptionist"},
+        {"email": "new@example.com", "password": "a-long-test-password-123", "role": "receptionist", "first_name": "Jane", "last_name": "Doe"},
         content_type="application/json",
     )
     assert response.status_code == 201
-    assert User.objects.filter(email="new@example.com").exists()
+    user = User.objects.get(email="new@example.com")
+    assert user.first_name == "Jane"
+    assert user.last_name == "Doe"
 
 
 def test_admin_can_disable_a_staff_account(client, admin):
@@ -237,3 +251,42 @@ def test_non_admin_cannot_manage_staff(client, receptionist):
         ).status_code
         == 403
     )
+
+
+def test_admin_can_delete_a_staff_account(client, admin):
+    staff = User.objects.create_user(
+        email="staff@example.com", password=PASSWORD, role=User.Role.RECEPTIONIST
+    )
+    response = client.delete(reverse("admin-staff-detail", args=[staff.pk]))
+    assert response.status_code == 204
+    assert not User.objects.filter(pk=staff.pk).exists()
+
+
+def test_admin_can_link_provider_account(client, admin, provider):
+    staff = User.objects.create_user(
+        email="dr@example.com", password=PASSWORD, role=User.Role.PROVIDER
+    )
+    response = client.patch(
+        reverse("admin-provider-detail", args=[provider.pk]),
+        {"user": staff.pk},
+        content_type="application/json",
+    )
+    assert response.status_code == 200
+    provider.refresh_from_db()
+    assert provider.user_id == staff.pk
+
+
+def test_admin_can_unlink_provider_account(client, admin, provider):
+    staff = User.objects.create_user(
+        email="dr@example.com", password=PASSWORD, role=User.Role.PROVIDER
+    )
+    provider.user = staff
+    provider.save()
+    response = client.patch(
+        reverse("admin-provider-detail", args=[provider.pk]),
+        {"user": None},
+        content_type="application/json",
+    )
+    assert response.status_code == 200
+    provider.refresh_from_db()
+    assert provider.user is None

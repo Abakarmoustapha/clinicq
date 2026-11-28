@@ -12,7 +12,8 @@ class AdminServiceSerializer(serializers.ModelSerializer):
 class AdminWorkingHoursSerializer(serializers.ModelSerializer):
     class Meta:
         model = WorkingHours
-        fields = ["id", "weekday", "start_time", "end_time"]
+        fields = ["id", "provider", "weekday", "start_time", "end_time"]
+        extra_kwargs = {"provider": {"required": False}}
 
 
 class AdminProviderSerializer(serializers.ModelSerializer):

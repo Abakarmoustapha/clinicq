@@ -1,38 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
-import { getResult, postJson } from './api'
+import { useCallback } from 'react'
+import { postJson } from './api'
 import ProviderScreen from './ProviderScreen.jsx'
 import ReceptionScreen from './ReceptionScreen.jsx'
-
-const pageStyle = {
-  maxWidth: 860,
-  margin: '2rem auto',
-  padding: '0 1rem',
-  fontFamily: 'sans-serif',
-  textAlign: 'left',
-}
-const formStyle = { maxWidth: 520 }
-const fieldStyle = {
-  display: 'block',
-  width: '100%',
-  boxSizing: 'border-box',
-  padding: '0.5rem',
-  fontSize: '1rem',
-  marginTop: '0.25rem',
-}
-const labelStyle = { display: 'block', marginBottom: '0.9rem' }
-const errorStyle = { color: 'crimson', margin: '0.25rem 0 0.75rem' }
-
-function buttonStyle(color, busy) {
-  return {
-    padding: '0.6rem 1.2rem',
-    fontSize: '1rem',
-    border: 'none',
-    borderRadius: 6,
-    background: color,
-    color: 'white',
-    cursor: busy ? 'wait' : 'pointer',
-  }
-}
 
 const ROLE_TEXT = {
   admin: 'Administrator',
@@ -40,90 +9,15 @@ const ROLE_TEXT = {
   provider: 'Provider',
 }
 
-function StaffApp() {
-  // undefined = still asking the server, null = signed out, object = signed in
-  const [user, setUser] = useState(undefined)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [message, setMessage] = useState('')
-
-  useEffect(() => {
-    let ignore = false
-    getResult('/api/auth/me/')
-      .then((result) => {
-        if (!ignore) setUser(result.ok ? result.body : null)
-      })
-      .catch(() => {
-        if (!ignore) {
-          setUser(null)
-          setMessage('Cannot reach the server. Check your connection and try again.')
-        }
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
-
-  const handleSessionEnded = useCallback(() => {
-    setUser(null)
-    setMessage('Your session has ended. Please sign in again.')
-  }, [])
-
-  async function handleLogin(event) {
-    event.preventDefault()
-    if (submitting) return
-    setSubmitting(true)
-    setMessage('')
-    try {
-      const result = await postJson('/api/auth/login/', {
-        email: email.trim(),
-        password,
-      })
-      if (result.ok) {
-        setUser(result.body)
-        setPassword('')
-      } else if (result.status === 401) {
-        setMessage('Wrong email or password.')
-      } else if (result.status === 400) {
-        setMessage('Enter a valid email address and your password.')
-      } else if (result.status === 429) {
-        setMessage('Too many attempts. Please wait a while and try again.')
-      } else if (result.status === 403) {
-        setMessage('The request was refused. Reload the page and try again.')
-      } else {
-        setMessage('Something went wrong. Please try again.')
-      }
-    } catch {
-      setMessage('Cannot reach the server. Check your connection and try again.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  async function handleLogout() {
-    if (submitting) return
-    setSubmitting(true)
-    setMessage('')
-    try {
-      const result = await postJson('/api/auth/logout/')
-      if (result.ok) {
-        setUser(null)
-      } else {
-        setMessage('Could not sign out. Please try again.')
-      }
-    } catch {
-      setMessage('Cannot reach the server. Check your connection and try again.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
+// StaffApp receives auth state from Shell so Shell can react to role changes.
+function StaffApp({ user, message, submitting, onLogin, onLogout, onSessionEnded }) {
+  const handleSessionEnded = useCallback(() => onSessionEnded(), [onSessionEnded])
 
   if (user === undefined) {
     return (
-      <main style={pageStyle}>
-        <h1>ClinicQ</h1>
-        <p>Loading...</p>
+      <main className="max-w-3xl mx-auto px-4 py-8">
+        <h1 className="text-3xl font-bold mb-6">ClinicQ</h1>
+        <p className="text-gray-500">Loading...</p>
       </main>
     )
   }
@@ -131,78 +25,63 @@ function StaffApp() {
   if (user) {
     const isFrontDesk = user.role === 'admin' || user.role === 'receptionist'
     return (
-      <main style={pageStyle}>
-        <h1>ClinicQ</h1>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-          }}
-        >
-          <p style={{ margin: 0 }}>
-            Signed in as <strong>{user.email}</strong> (
-            {ROLE_TEXT[user.role] || user.role})
+      <main className="max-w-3xl mx-auto px-4 py-8 text-left">
+        <h1 className="text-3xl font-bold mb-4">ClinicQ</h1>
+        <div className="flex justify-between items-center flex-wrap gap-2 mb-4">
+          <p className="text-sm text-gray-600">
+            Signed in as <strong>{user.email}</strong> ({ROLE_TEXT[user.role] || user.role})
           </p>
           <button
-            style={buttonStyle('#555', submitting)}
-            onClick={handleLogout}
+            className="bg-gray-500 text-white px-4 py-2 rounded text-sm hover:bg-gray-600 disabled:opacity-60"
+            onClick={onLogout}
             disabled={submitting}
           >
             {submitting ? 'Signing out...' : 'Sign out'}
           </button>
         </div>
-        {message && <p style={errorStyle}>{message}</p>}
+        {message && <p className="text-red-600 text-sm mb-4">{message}</p>}
 
         {isFrontDesk && <ReceptionScreen onSessionEnded={handleSessionEnded} />}
-        {user.role === 'provider' && (
-          <ProviderScreen onSessionEnded={handleSessionEnded} />
-        )}
+        {user.role === 'provider' && <ProviderScreen onSessionEnded={handleSessionEnded} />}
       </main>
     )
   }
 
+  // Signed out — show login form
+  return <LoginForm message={message} submitting={submitting} onLogin={onLogin} />
+}
+
+function LoginForm({ message, submitting, onLogin }) {
+  function handleSubmit(event) {
+    event.preventDefault()
+    const fd = new FormData(event.currentTarget)
+    onLogin(fd.get('email').trim(), fd.get('password'))
+  }
+
+  const inputCls = 'mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500'
+
   return (
-    <main style={pageStyle}>
-      <div style={formStyle}>
-        <h1>ClinicQ</h1>
-        <h2>Staff sign in</h2>
-        <form onSubmit={handleLogin}>
-          <label style={labelStyle}>
-            Email
-            <input
-              style={fieldStyle}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="username"
-            />
-          </label>
-          <label style={labelStyle}>
-            Password
-            <input
-              style={fieldStyle}
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              maxLength={128}
-              autoComplete="current-password"
-            />
-          </label>
-          {message && <p style={errorStyle}>{message}</p>}
-          <button
-            type="submit"
-            style={buttonStyle('#1d4ed8', submitting)}
-            disabled={submitting}
-          >
-            {submitting ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
-      </div>
+    <main className="max-w-lg mx-auto px-4 py-8 text-left">
+      <h1 className="text-3xl font-bold mb-6">ClinicQ</h1>
+      <h2 className="text-xl font-semibold mb-4">Staff sign in</h2>
+      <form onSubmit={handleSubmit} className="max-w-sm">
+        <label className="block mb-4">
+          Email
+          <input className={inputCls} type="email" name="email" required autoComplete="username" />
+        </label>
+        <label className="block mb-4">
+          Password
+          <input className={inputCls} type="password" name="password" required maxLength={128} autoComplete="current-password" />
+        </label>
+        {message && <p className="text-red-600 text-sm mb-3">{message}</p>}
+        <button
+          type="submit"
+          disabled={submitting}
+          className="bg-blue-700 text-white px-5 py-2 rounded hover:bg-blue-800 disabled:opacity-60 disabled:cursor-wait"
+        >
+          {submitting ? 'Signing in...' : 'Sign in'}
+        </button>
+      </form>
     </main>
   )
 }

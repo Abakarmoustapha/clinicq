@@ -1,17 +1,6 @@
 import { useState } from 'react'
 import { postJson } from './api'
 
-const labelStyle = { display: 'block', marginBottom: '0.9rem' }
-const fieldStyle = {
-  display: 'block',
-  width: '100%',
-  boxSizing: 'border-box',
-  padding: '0.5rem',
-  fontSize: '1rem',
-  marginTop: '0.25rem',
-}
-const errorStyle = { color: 'crimson', margin: '0.25rem 0 0' }
-
 function messages(value) {
   return [].concat(value).join(' ')
 }
@@ -61,15 +50,15 @@ function BookingForm({ provider, service, slot, date, onBooked, onSlotTaken }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>5. Your details</h2>
-      <p>
+      <h2 className="text-xl font-semibold mt-6 mb-2">5. Your details</h2>
+      <p className="text-sm text-gray-600 mb-4">
         {service.name} with {provider.name} on {date} at {slot.time}
       </p>
 
-      <label style={labelStyle}>
+      <label className="block mb-4">
         Your name
         <input
-          style={fieldStyle}
+          className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
@@ -77,14 +66,14 @@ function BookingForm({ provider, service, slot, date, onBooked, onSlotTaken }) {
           autoComplete="name"
         />
         {fieldErrors.patient_name && (
-          <p style={errorStyle}>{messages(fieldErrors.patient_name)}</p>
+          <p className="text-red-600 text-sm mt-1">{messages(fieldErrors.patient_name)}</p>
         )}
       </label>
 
-      <label style={labelStyle}>
+      <label className="block mb-4">
         Phone number
         <input
-          style={fieldStyle}
+          className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
@@ -94,38 +83,30 @@ function BookingForm({ provider, service, slot, date, onBooked, onSlotTaken }) {
           autoComplete="tel"
         />
         {fieldErrors.patient_phone && (
-          <p style={errorStyle}>{messages(fieldErrors.patient_phone)}</p>
+          <p className="text-red-600 text-sm mt-1">{messages(fieldErrors.patient_phone)}</p>
         )}
       </label>
 
-      <label style={labelStyle}>
+      <label className="block mb-4">
         Email (optional, for reminders)
         <input
-          style={fieldStyle}
+          className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoComplete="email"
         />
         {fieldErrors.patient_email && (
-          <p style={errorStyle}>{messages(fieldErrors.patient_email)}</p>
+          <p className="text-red-600 text-sm mt-1">{messages(fieldErrors.patient_email)}</p>
         )}
       </label>
 
-      {formError && <p style={errorStyle}>{formError}</p>}
+      {formError && <p className="text-red-600 text-sm mb-3">{formError}</p>}
 
       <button
         type="submit"
         disabled={submitting}
-        style={{
-          padding: '0.6rem 1.2rem',
-          fontSize: '1rem',
-          border: 'none',
-          borderRadius: 6,
-          background: '#1d4ed8',
-          color: 'white',
-          cursor: submitting ? 'wait' : 'pointer',
-        }}
+        className="bg-blue-700 text-white px-5 py-2 rounded text-base hover:bg-blue-800 disabled:opacity-60 disabled:cursor-wait"
       >
         {submitting ? 'Booking...' : 'Book this time'}
       </button>

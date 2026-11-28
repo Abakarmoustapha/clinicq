@@ -44,15 +44,19 @@ export async function getResult(url) {
   return { ok: response.ok, status: response.status, body: await readBody(response) }
 }
 
-export async function postJson(url, data) {
+async function mutate(method, url, data) {
   await ensureCsrf()
   const headers = { 'Content-Type': 'application/json' }
   const token = getCookie('csrftoken')
   if (token) headers['X-CSRFToken'] = token
   const response = await fetch(url, {
-    method: 'POST',
+    method,
     headers,
-    body: JSON.stringify(data ?? {}),
+    body: data !== undefined ? JSON.stringify(data) : undefined,
   })
   return { ok: response.ok, status: response.status, body: await readBody(response) }
 }
+
+export async function postJson(url, data) { return mutate('POST', url, data ?? {}) }
+export async function putJson(url, data) { return mutate('PUT', url, data) }
+export async function deleteJson(url) { return mutate('DELETE', url) }

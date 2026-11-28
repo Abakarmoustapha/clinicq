@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getResult, postJson } from './api'
+import { getResult, postJson, ensureCsrf } from './api'
 import App from './App.jsx'
 import ManageBooking from './ManageBooking.jsx'
 import StaffApp from './StaffApp.jsx'
@@ -73,6 +73,26 @@ function Shell() {
     setView('staff')
   }
 
+  const [lang, setLang] = useState(() => {
+    // read the django_language cookie if already set
+    const match = document.cookie.match(/(?:^|; )django_language=([^;]*)/)
+    return match ? decodeURIComponent(match[1]) : 'en'
+  })
+
+  async function switchLang(code) {
+    if (code === lang) return
+    const fd = new FormData()
+    fd.append('language', code)
+    fd.append('next', '/')
+    // ensureCsrf so the CSRF cookie exists before we POST
+    await ensureCsrf()
+    const token = document.cookie.match(/csrftoken=([^;]*)/)?.[1]
+    const headers = {}
+    if (token) headers['X-CSRFToken'] = decodeURIComponent(token)
+    await fetch('/api/i18n/set-language/', { method: 'POST', headers, body: fd })
+    setLang(code)
+  }
+
   const isAdmin = user?.role === 'admin'
 
   const tabs = [
@@ -84,20 +104,37 @@ function Shell() {
 
   return (
     <>
-      <nav className="max-w-3xl mx-auto px-4 pt-4 flex gap-1 border-b border-gray-200">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => setView(t.key)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
-              view === t.key
-                ? 'border-blue-700 text-blue-700'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+      <nav className="max-w-3xl mx-auto px-4 pt-4 flex items-end justify-between border-b border-gray-200">
+        <div className="flex gap-1">
+          {tabs.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setView(t.key)}
+              className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
+                view === t.key
+                  ? 'border-blue-700 text-blue-700'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-1 pb-1">
+          {[['en', 'EN'], ['fr', 'FR'], ['ar', 'AR']].map(([code, label]) => (
+            <button
+              key={code}
+              onClick={() => switchLang(code)}
+              className={`px-2 py-1 text-xs rounded ${
+                lang === code
+                  ? 'bg-blue-700 text-white'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </nav>
 
       <div hidden={view !== 'book'}><App /></div>

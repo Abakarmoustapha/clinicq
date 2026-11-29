@@ -31,8 +31,20 @@ export function ensureCsrf() {
   return csrfRequest
 }
 
+export function getLang() {
+  return localStorage.getItem('lang') || 'en'
+}
+
+export function setLang(code) {
+  localStorage.setItem('lang', code)
+}
+
+function langHeaders() {
+  return { 'Accept-Language': getLang() }
+}
+
 export async function getJson(url) {
-  const response = await fetch(url)
+  const response = await fetch(url, { headers: langHeaders() })
   if (!response.ok) {
     throw new Error('The server answered ' + response.status)
   }
@@ -40,13 +52,13 @@ export async function getJson(url) {
 }
 
 export async function getResult(url) {
-  const response = await fetch(url)
+  const response = await fetch(url, { headers: langHeaders() })
   return { ok: response.ok, status: response.status, body: await readBody(response) }
 }
 
 async function mutate(method, url, data) {
   await ensureCsrf()
-  const headers = { 'Content-Type': 'application/json' }
+  const headers = { 'Content-Type': 'application/json', ...langHeaders() }
   const token = getCookie('csrftoken')
   if (token) headers['X-CSRFToken'] = token
   const response = await fetch(url, {

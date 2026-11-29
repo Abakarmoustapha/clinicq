@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getResult, postJson, ensureCsrf } from './api'
+import { getResult, postJson, getLang, setLang } from './api'
 import App from './App.jsx'
 import ManageBooking from './ManageBooking.jsx'
 import StaffApp from './StaffApp.jsx'
@@ -73,24 +73,12 @@ function Shell() {
     setView('staff')
   }
 
-  const [lang, setLang] = useState(() => {
-    // read the django_language cookie if already set
-    const match = document.cookie.match(/(?:^|; )django_language=([^;]*)/)
-    return match ? decodeURIComponent(match[1]) : 'en'
-  })
+  const [lang, setLangState] = useState(getLang)
 
-  async function switchLang(code) {
+  function switchLang(code) {
     if (code === lang) return
-    const fd = new FormData()
-    fd.append('language', code)
-    fd.append('next', '/')
-    // ensureCsrf so the CSRF cookie exists before we POST
-    await ensureCsrf()
-    const token = document.cookie.match(/csrftoken=([^;]*)/)?.[1]
-    const headers = {}
-    if (token) headers['X-CSRFToken'] = decodeURIComponent(token)
-    await fetch('/api/i18n/set-language/', { method: 'POST', headers, body: fd })
     setLang(code)
+    setLangState(code)
   }
 
   const isAdmin = user?.role === 'admin'
